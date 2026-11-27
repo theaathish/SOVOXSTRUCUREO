@@ -566,7 +566,7 @@ export function ClientProjectHub({
                 No clients yet. Click <strong>New Client</strong> to start.
               </div>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-5 sm:grid-cols-2">
                 {unifiedClients.map((c) => {
                   const due = invoices
                     .filter((i) => i.clientEmail.toLowerCase() === c.email)
@@ -579,67 +579,21 @@ export function ClientProjectHub({
                       0
                     );
                   return (
-                    <div
+                    <motion.div
                       key={c.email}
-                      className="apple-card apple-card-interactive group relative p-5"
+                      whileHover={{ y: -3 }}
+                      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                      className="group relative overflow-hidden rounded-[22px] border border-[#e5e5ea] bg-white shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-shadow hover:shadow-[0_14px_38px_rgba(0,0,0,0.09)]"
                     >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedClientEmail(c.email);
-                          setNoteDraft(c.quickNote);
-                        }}
-                        className="block w-full text-left"
-                      >
-                        <div className="flex items-center gap-3 pr-14">
-                          {c.logoUrl ? (
-                            <img
-                              src={c.logoUrl}
-                              alt={c.company}
-                              className="h-10 w-10 shrink-0 rounded-[10px] border border-[#e5e5ea] bg-white object-contain p-1"
-                            />
-                          ) : (
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#f5f5f7] text-[14px] font-semibold text-[#1d1d1f]">
-                              {c.company.charAt(0).toUpperCase()}
-                            </div>
-                          )}
-                          <div className="min-w-0">
-                            <h3 className="truncate text-[16px] font-semibold text-[#1d1d1f]">
-                              {c.company}
-                            </h3>
-                            <p className="truncate text-[12px] text-[#6e6e73]">
-                              {c.email}
-                            </p>
-                          </div>
-                        </div>
-
-                        {c.quickNote && (
-                          <p className="mt-2.5 line-clamp-1 text-[12px] text-[#6e6e73]">
-                            {c.quickNote}
-                          </p>
-                        )}
-
-                        <div className="mt-4 flex items-center justify-between border-t border-[#f0f0f5] pt-3 text-[12px] text-[#6e6e73]">
-                          <span className="tabular-nums">
-                            {c.projectList.length} project
-                            {c.projectList.length === 1 ? "" : "s"} ·{" "}
-                            {c.leadOrg.toUpperCase()}
-                          </span>
-                          <span className="font-medium text-[#0066cc] tabular-nums">
-                            {due > 0 ? `${formatINR(due)} due` : "Settled"}
-                          </span>
-                        </div>
-                      </button>
-
-                      {/* Client Edit / Delete Controls */}
-                      <div className="absolute top-4 right-4 flex items-center gap-1">
+                      {/* Top-right Frosted Glass CRUD Controls */}
+                      <div className="absolute top-3.5 right-3.5 z-20 flex items-center gap-1 rounded-full border border-black/[0.06] bg-white/80 p-1 backdrop-blur-md">
                         <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
                             openEditClient(c);
                           }}
-                          className="rounded-full p-1.5 text-[#86868b] hover:bg-[#f5f5f7] hover:text-[#1d1d1f]"
+                          className="rounded-full p-1.5 text-[#6e6e73] transition hover:bg-black/[0.06] hover:text-[#1d1d1f]"
                           title="Edit Client"
                         >
                           <Pencil className="h-3.5 w-3.5" />
@@ -651,14 +605,82 @@ export function ClientProjectHub({
                               e.stopPropagation();
                               handleDeleteClient(c);
                             }}
-                            className="rounded-full p-1.5 text-[#86868b] hover:bg-red-50 hover:text-red-600"
+                            className="rounded-full p-1.5 text-[#6e6e73] transition hover:bg-red-50 hover:text-red-600"
                             title="Delete Client"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         )}
                       </div>
-                    </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedClientEmail(c.email);
+                          setNoteDraft(c.quickNote);
+                        }}
+                        className="block w-full text-left"
+                      >
+                        {/* Apple Showcase Visual Header with Client Logo as Background */}
+                        <div className="relative flex h-[138px] items-center justify-center overflow-hidden bg-[#f5f5f7]">
+                          {c.logoUrl ? (
+                            <>
+                              {/* Ambient diffused logo color backdrop */}
+                              <img
+                                src={c.logoUrl}
+                                alt=""
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 h-full w-full scale-150 object-cover opacity-25 blur-[28px] saturate-150 transition-transform duration-500 group-hover:scale-[1.65]"
+                              />
+                              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/30 via-white/10 to-white/60" />
+                              {/* Crisp floating client brand mark */}
+                              <img
+                                src={c.logoUrl}
+                                alt={c.company}
+                                className="relative z-10 h-20 max-w-[160px] object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
+                              />
+                            </>
+                          ) : (
+                            <div className="flex h-16 w-16 items-center justify-center rounded-[18px] bg-white text-[26px] font-semibold tracking-tight text-[#1d1d1f] shadow-sm">
+                              {c.company.charAt(0).toUpperCase()}
+                            </div>
+                          )}
+
+                          {/* Lead Org Pill */}
+                          <span className="absolute top-3.5 left-3.5 z-10 rounded-full border border-black/[0.06] bg-white/80 px-2.5 py-1 text-[10px] font-semibold tracking-wider uppercase text-[#1d1d1f] backdrop-blur-md">
+                            {c.leadOrg}
+                          </span>
+                        </div>
+
+                        {/* Clean Apple Frosted Content Sheet */}
+                        <div className="border-t border-[#f0f0f5] bg-white p-5">
+                          <h3 className="text-[17px] font-semibold leading-snug tracking-[-0.015em] text-[#1d1d1f]">
+                            {c.company}
+                          </h3>
+                          <p className="mt-0.5 truncate text-[13px] text-[#6e6e73]">
+                            {c.email}
+                          </p>
+
+                          <div className="mt-4 flex items-center justify-between border-t border-[#f0f0f5] pt-3.5 text-[12px]">
+                            <span className="font-medium text-[#6e6e73] tabular-nums">
+                              {c.projectList.length}{" "}
+                              {c.projectList.length === 1
+                                ? "Project"
+                                : "Projects"}
+                            </span>
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${
+                                due > 0
+                                  ? "bg-blue-50 text-[#0066cc]"
+                                  : "bg-emerald-50 text-emerald-700"
+                              }`}
+                            >
+                              {due > 0 ? `${formatINR(due)} due` : "Settled"}
+                            </span>
+                          </div>
+                        </div>
+                      </button>
+                    </motion.div>
                   );
                 })}
               </div>
@@ -758,68 +780,96 @@ export function ClientProjectHub({
                 No projects yet.
               </div>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2">
-                {activeClient.projectList.map((proj) => (
-                  <div
-                    key={proj.id}
-                    className="apple-card apple-card-interactive relative p-5"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedProjectId(proj.id);
-                        setProjectSegment("tasks");
-                      }}
-                      className="block w-full text-left"
+              <div className="grid gap-5 sm:grid-cols-2">
+                {activeClient.projectList.map((proj) => {
+                  const logo = proj.logoUrl || activeClient.logoUrl;
+                  return (
+                    <motion.div
+                      key={proj.id}
+                      whileHover={{ y: -3 }}
+                      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                      className="group relative overflow-hidden rounded-[22px] border border-[#e5e5ea] bg-white shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-shadow hover:shadow-[0_14px_38px_rgba(0,0,0,0.09)]"
                     >
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex min-w-0 items-center gap-3">
-                          {proj.logoUrl || activeClient.logoUrl ? (
-                            <img
-                              src={proj.logoUrl || activeClient.logoUrl}
-                              alt={proj.name}
-                              className="h-10 w-10 shrink-0 rounded-[10px] border border-[#e5e5ea] bg-white object-contain p-1"
-                            />
+                      {canEditProjects && (
+                        <div className="absolute top-3.5 right-3.5 z-20 flex items-center gap-1 rounded-full border border-black/[0.06] bg-white/80 p-1 backdrop-blur-md">
+                          <button
+                            type="button"
+                            onClick={() => openEditProject(proj)}
+                            className="rounded-full p-1.5 text-[#6e6e73] transition hover:bg-black/[0.06] hover:text-[#1d1d1f]"
+                            title="Edit Project"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteProject(proj)}
+                            className="rounded-full p-1.5 text-[#6e6e73] transition hover:bg-red-50 hover:text-red-600"
+                            title="Delete Project"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedProjectId(proj.id);
+                          setProjectSegment("tasks");
+                        }}
+                        className="block w-full text-left"
+                      >
+                        <div className="relative flex h-[120px] items-center justify-center overflow-hidden bg-[#f5f5f7]">
+                          {logo ? (
+                            <>
+                              <img
+                                src={logo}
+                                alt=""
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 h-full w-full scale-150 object-cover opacity-25 blur-[28px] saturate-150 transition-transform duration-500 group-hover:scale-[1.65]"
+                              />
+                              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/30 via-white/10 to-white/60" />
+                              <img
+                                src={logo}
+                                alt={proj.name}
+                                className="relative z-10 h-16 max-w-[140px] object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
+                              />
+                            </>
                           ) : (
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#f5f5f7] text-[13px] font-semibold text-[#1d1d1f]">
+                            <div className="flex h-14 w-14 items-center justify-center rounded-[16px] bg-white text-[22px] font-semibold text-[#1d1d1f] shadow-sm">
                               {proj.name.charAt(0).toUpperCase()}
                             </div>
                           )}
+
+                          <span className="absolute top-3.5 left-3.5 z-10 rounded-full border border-black/[0.06] bg-white/80 px-2.5 py-1 text-[10px] font-semibold tracking-wider uppercase text-[#1d1d1f] backdrop-blur-md">
+                            AMC {proj.amcPlan}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-3 border-t border-[#f0f0f5] bg-white p-5">
                           <div className="min-w-0">
-                            <span className="text-[11px] font-medium uppercase text-[#86868b]">
-                              {proj.leadOrg} · AMC {proj.amcPlan}
-                            </span>
-                            <h3 className="mt-0.5 truncate text-[16px] font-semibold text-[#1d1d1f]">
+                            <h3 className="text-[16px] font-semibold leading-snug tracking-[-0.015em] text-[#1d1d1f]">
                               {proj.name}
                             </h3>
+                            <p className="mt-0.5 text-[12px] text-[#6e6e73]">
+                              {proj.leadOrg.toUpperCase()} ·{" "}
+                              <span
+                                className={
+                                  proj.uptimeStatus === "operational"
+                                    ? "text-emerald-700"
+                                    : "text-amber-700"
+                                }
+                              >
+                                ● {proj.uptimeStatus}
+                              </span>
+                            </p>
                           </div>
+                          <ProgressRing value={proj.progress} />
                         </div>
-                        <ProgressRing value={proj.progress} />
-                      </div>
-                    </button>
-
-                    {canEditProjects && (
-                      <div className="mt-3 flex items-center justify-end gap-1 border-t border-[#f0f0f5] pt-2.5">
-                        <button
-                          type="button"
-                          onClick={() => openEditProject(proj)}
-                          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium text-[#6e6e73] hover:bg-[#f5f5f7] hover:text-[#1d1d1f]"
-                        >
-                          <Pencil className="h-3 w-3" />
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteProject(proj)}
-                          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium text-[#6e6e73] hover:bg-red-50 hover:text-red-600"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                          Delete
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ))}
+                      </button>
+                    </motion.div>
+                  );
+                })}
               </div>
             )}
           </motion.div>
