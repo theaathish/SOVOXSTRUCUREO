@@ -216,7 +216,7 @@ export function usePlatformData(profile: UserProfile | null) {
     patch: Partial<
       Pick<
         ClientRecord,
-        "name" | "company" | "email" | "phone" | "quickNote" | "leadOrg"
+        "name" | "company" | "email" | "phone" | "logoUrl" | "quickNote" | "leadOrg"
       >
     >
   ) => {

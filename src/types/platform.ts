@@ -38,6 +38,7 @@ export interface ClientRecord {
   company: string;
   email: string;
   phone?: string;
+  logoUrl?: string;
   quickNote: string;
   leadOrg: "sovo" | "strucureo";
   createdByEmail: string;
@@ -51,6 +52,7 @@ export interface Project {
   name: string;
   clientName: string;
   clientEmail: string;
+  logoUrl?: string;
   leadOrg: "sovo" | "strucureo";
   status: "active" | "review" | "completed" | "maintenance";
   progress: number;

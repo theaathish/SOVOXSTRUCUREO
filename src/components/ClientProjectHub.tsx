@@ -48,7 +48,7 @@ interface ClientProjectHubProps {
     patch: Partial<
       Pick<
         ClientRecord,
-        "quickNote" | "email" | "name" | "company" | "phone" | "leadOrg"
+        "quickNote" | "email" | "name" | "company" | "phone" | "logoUrl" | "leadOrg"
       >
     >
   ) => Promise<void>;
@@ -170,6 +170,7 @@ export function ClientProjectHub({
   const [cCompany, setCCompany] = useState("");
   const [cEmail, setCEmail] = useState("");
   const [cPhone, setCPhone] = useState("");
+  const [cLogoUrl, setCLogoUrl] = useState("");
   const [cNote, setCNote] = useState("");
   const [cLead, setCLead] = useState<"sovo" | "strucureo">("sovo");
 
@@ -179,6 +180,7 @@ export function ClientProjectHub({
   const [pName, setPName] = useState("");
   const [pClientName, setPClientName] = useState("");
   const [pClientEmail, setPClientEmail] = useState("");
+  const [pLogoUrl, setPLogoUrl] = useState("");
   const [pLead, setPLead] = useState<"sovo" | "strucureo">("sovo");
   const [pAmc, setPAmc] = useState<Project["amcPlan"]>("Concierge");
   const [pRenewal, setPRenewal] = useState("2027-06-01");
@@ -206,6 +208,7 @@ export function ClientProjectHub({
         company: string;
         name: string;
         phone: string;
+        logoUrl: string;
         quickNote: string;
         leadOrg: "sovo" | "strucureo";
         projectList: Project[];
@@ -220,6 +223,7 @@ export function ClientProjectHub({
         company: c.company || c.name,
         name: c.name,
         phone: c.phone || "",
+        logoUrl: c.logoUrl || "",
         quickNote: c.quickNote || "",
         leadOrg: c.leadOrg,
         projectList: [],
@@ -235,10 +239,13 @@ export function ClientProjectHub({
           company: p.clientName || "Client",
           name: p.clientName || "Client",
           phone: "",
+          logoUrl: p.logoUrl || "",
           quickNote: "",
           leadOrg: p.leadOrg,
           projectList: [],
         });
+      } else if (!map.get(key)!.logoUrl && p.logoUrl) {
+        map.get(key)!.logoUrl = p.logoUrl;
       }
       map.get(key)!.projectList.push(p);
     }
@@ -258,6 +265,7 @@ export function ClientProjectHub({
           company: profile.displayName,
           name: profile.displayName,
           phone: "",
+          logoUrl: "",
           quickNote: "",
           leadOrg: "sovo" as const,
           projectList: projects,
@@ -306,6 +314,7 @@ export function ClientProjectHub({
     setCCompany("");
     setCEmail("");
     setCPhone("");
+    setCLogoUrl("");
     setCNote("");
     setCLead("sovo");
     setClientModalOpen(true);
@@ -317,6 +326,7 @@ export function ClientProjectHub({
     setCCompany(c.company);
     setCEmail(c.email);
     setCPhone(c.phone);
+    setCLogoUrl(c.logoUrl || "");
     setCNote(c.quickNote);
     setCLead(c.leadOrg);
     setClientModalOpen(true);
@@ -331,6 +341,7 @@ export function ClientProjectHub({
         company: cCompany.trim() || cName.trim(),
         email: cEmail.trim().toLowerCase(),
         phone: cPhone.trim(),
+        logoUrl: cLogoUrl.trim(),
         quickNote: cNote.trim(),
         leadOrg: cLead,
       });
@@ -341,6 +352,7 @@ export function ClientProjectHub({
         company: cCompany.trim() || cName.trim(),
         email: cEmail.trim().toLowerCase(),
         phone: cPhone.trim(),
+        logoUrl: cLogoUrl.trim(),
         quickNote: cNote.trim(),
         leadOrg: cLead,
         createdByEmail: profile.email,
@@ -363,6 +375,7 @@ export function ClientProjectHub({
     setPName("");
     setPClientName(activeClient?.company || "");
     setPClientEmail(activeClient?.email || "");
+    setPLogoUrl(activeClient?.logoUrl || "");
     setPLead(activeClient?.leadOrg || "sovo");
     setPAmc("Concierge");
     setPRenewal("2027-06-01");
@@ -376,6 +389,7 @@ export function ClientProjectHub({
     setPName(p.name);
     setPClientName(p.clientName);
     setPClientEmail(p.clientEmail);
+    setPLogoUrl(p.logoUrl || activeClient?.logoUrl || "");
     setPLead(p.leadOrg);
     setPAmc(p.amcPlan);
     setPRenewal(p.amcRenewalDate || "2027-06-01");
@@ -393,6 +407,7 @@ export function ClientProjectHub({
         name: pName.trim(),
         clientName: pClientName.trim(),
         clientEmail: pClientEmail.trim().toLowerCase(),
+        logoUrl: pLogoUrl.trim(),
         leadOrg: pLead,
         amcPlan: pAmc,
         amcRenewalDate: pRenewal,
@@ -409,6 +424,7 @@ export function ClientProjectHub({
           activeClient?.email ||
           ""
         ).toLowerCase(),
+        logoUrl: pLogoUrl.trim(),
         leadOrg: pLead,
         status: "active",
         progress: progressNum,
@@ -575,12 +591,23 @@ export function ClientProjectHub({
                         }}
                         className="block w-full text-left"
                       >
-                        <div className="flex items-start justify-between gap-2 pr-14">
+                        <div className="flex items-center gap-3 pr-14">
+                          {c.logoUrl ? (
+                            <img
+                              src={c.logoUrl}
+                              alt={c.company}
+                              className="h-10 w-10 shrink-0 rounded-[10px] border border-[#e5e5ea] bg-white object-contain p-1"
+                            />
+                          ) : (
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#f5f5f7] text-[14px] font-semibold text-[#1d1d1f]">
+                              {c.company.charAt(0).toUpperCase()}
+                            </div>
+                          )}
                           <div className="min-w-0">
                             <h3 className="truncate text-[16px] font-semibold text-[#1d1d1f]">
                               {c.company}
                             </h3>
-                            <p className="truncate text-[13px] text-[#6e6e73]">
+                            <p className="truncate text-[12px] text-[#6e6e73]">
                               {c.email}
                             </p>
                           </div>
@@ -650,13 +677,26 @@ export function ClientProjectHub({
             className="space-y-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h1 className="text-[26px] font-semibold tracking-[-0.025em] text-[#1d1d1f]">
-                  {activeClient.company}
-                </h1>
-                <p className="text-[13px] text-[#6e6e73]">
-                  {activeClient.email}
-                </p>
+              <div className="flex items-center gap-3">
+                {activeClient.logoUrl ? (
+                  <img
+                    src={activeClient.logoUrl}
+                    alt={activeClient.company}
+                    className="h-11 w-11 shrink-0 rounded-[10px] border border-[#e5e5ea] bg-white object-contain p-1"
+                  />
+                ) : (
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-[#f5f5f7] text-[16px] font-semibold text-[#1d1d1f]">
+                    {activeClient.company.charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <div>
+                  <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-[#1d1d1f] sm:text-[26px]">
+                    {activeClient.company}
+                  </h1>
+                  <p className="text-[13px] text-[#6e6e73]">
+                    {activeClient.email}
+                  </p>
+                </div>
               </div>
               {canEditProjects && (
                 <div className="flex items-center gap-2">
@@ -732,14 +772,27 @@ export function ClientProjectHub({
                       }}
                       className="block w-full text-left"
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <span className="text-[11px] font-medium uppercase text-[#86868b]">
-                            {proj.leadOrg} · AMC {proj.amcPlan}
-                          </span>
-                          <h3 className="mt-0.5 truncate text-[16px] font-semibold text-[#1d1d1f]">
-                            {proj.name}
-                          </h3>
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-3">
+                          {proj.logoUrl || activeClient.logoUrl ? (
+                            <img
+                              src={proj.logoUrl || activeClient.logoUrl}
+                              alt={proj.name}
+                              className="h-10 w-10 shrink-0 rounded-[10px] border border-[#e5e5ea] bg-white object-contain p-1"
+                            />
+                          ) : (
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#f5f5f7] text-[13px] font-semibold text-[#1d1d1f]">
+                              {proj.name.charAt(0).toUpperCase()}
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <span className="text-[11px] font-medium uppercase text-[#86868b]">
+                              {proj.leadOrg} · AMC {proj.amcPlan}
+                            </span>
+                            <h3 className="mt-0.5 truncate text-[16px] font-semibold text-[#1d1d1f]">
+                              {proj.name}
+                            </h3>
+                          </div>
                         </div>
                         <ProgressRing value={proj.progress} />
                       </div>
@@ -784,37 +837,46 @@ export function ClientProjectHub({
           >
             {/* Compact Project Header */}
             <div className="apple-card flex flex-wrap items-center justify-between gap-4 p-5">
-              <div>
-                <div className="flex items-center gap-2 text-[12px] text-[#6e6e73]">
-                  <span className="rounded-full bg-[#f5f5f7] px-2 py-0.5 font-medium uppercase text-[#1d1d1f]">
-                    {activeProject.leadOrg}
-                  </span>
-                  <span>AMC {activeProject.amcPlan}</span>
-                  <span>·</span>
-                  <span
-                    className={
-                      activeProject.uptimeStatus === "operational"
-                        ? "text-emerald-700"
-                        : "text-amber-700"
-                    }
-                  >
-                    ● {activeProject.uptimeStatus}
-                  </span>
+              <div className="flex items-center gap-3.5">
+                {activeProject.logoUrl || activeClient.logoUrl ? (
+                  <img
+                    src={activeProject.logoUrl || activeClient.logoUrl}
+                    alt={activeProject.name}
+                    className="h-12 w-12 shrink-0 rounded-[12px] border border-[#e5e5ea] bg-white object-contain p-1.5"
+                  />
+                ) : null}
+                <div>
+                  <div className="flex items-center gap-2 text-[12px] text-[#6e6e73]">
+                    <span className="rounded-full bg-[#f5f5f7] px-2 py-0.5 font-medium uppercase text-[#1d1d1f]">
+                      {activeProject.leadOrg}
+                    </span>
+                    <span>AMC {activeProject.amcPlan}</span>
+                    <span>·</span>
+                    <span
+                      className={
+                        activeProject.uptimeStatus === "operational"
+                          ? "text-emerald-700"
+                          : "text-amber-700"
+                      }
+                    >
+                      ● {activeProject.uptimeStatus}
+                    </span>
+                  </div>
+                  <h1 className="mt-1 text-[22px] font-semibold tracking-[-0.025em] text-[#1d1d1f] sm:text-[24px]">
+                    {activeProject.name}
+                  </h1>
+                  {activeProject.stagingUrl && (
+                    <a
+                      href={activeProject.stagingUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-0.5 inline-flex items-center gap-1 text-[12px] text-[#0066cc] hover:underline"
+                    >
+                      {activeProject.stagingUrl}
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
                 </div>
-                <h1 className="mt-1.5 text-[24px] font-semibold tracking-[-0.025em] text-[#1d1d1f]">
-                  {activeProject.name}
-                </h1>
-                {activeProject.stagingUrl && (
-                  <a
-                    href={activeProject.stagingUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-0.5 inline-flex items-center gap-1 text-[12px] text-[#0066cc] hover:underline"
-                  >
-                    {activeProject.stagingUrl}
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
               </div>
 
               <div className="flex items-center gap-3">
@@ -1237,6 +1299,12 @@ export function ClientProjectHub({
                   <option value="strucureo">Lead: Strucureo</option>
                 </select>
               </div>
+              <input
+                value={cLogoUrl}
+                onChange={(e) => setCLogoUrl(e.target.value)}
+                placeholder="Logo URL (optional)"
+                className="apple-input h-[40px] px-3 text-[13px]"
+              />
               <textarea
                 rows={2}
                 value={cNote}
@@ -1322,6 +1390,12 @@ export function ClientProjectHub({
                 value={pStaging}
                 onChange={(e) => setPStaging(e.target.value)}
                 placeholder="Live / Staging URL (https://...)"
+                className="apple-input h-[40px] px-3 text-[13px]"
+              />
+              <input
+                value={pLogoUrl}
+                onChange={(e) => setPLogoUrl(e.target.value)}
+                placeholder="Logo URL (optional)"
                 className="apple-input h-[40px] px-3 text-[13px]"
               />
               <div className="grid gap-2.5 sm:grid-cols-3">

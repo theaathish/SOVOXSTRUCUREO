@@ -673,14 +673,27 @@ export function WorkspaceShell() {
                             onClick={() => setActiveTab("projects")}
                             className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left hover:bg-[#fbfbfd]"
                           >
-                            <div className="min-w-0">
-                              <p className="truncate text-[14px] font-semibold text-[#1d1d1f]">
-                                {p.name}
-                              </p>
-                              <p className="text-[12px] text-[#6e6e73]">
-                                {p.clientName} · {p.leadOrg.toUpperCase()} · AMC{" "}
-                                {p.amcPlan}
-                              </p>
+                            <div className="flex min-w-0 items-center gap-3">
+                              {p.logoUrl ? (
+                                <img
+                                  src={p.logoUrl}
+                                  alt={p.name}
+                                  className="h-9 w-9 shrink-0 rounded-[9px] border border-[#e5e5ea] bg-white object-contain p-1"
+                                />
+                              ) : (
+                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] bg-[#f5f5f7] text-[12px] font-semibold">
+                                  {p.name.charAt(0).toUpperCase()}
+                                </div>
+                              )}
+                              <div className="min-w-0">
+                                <p className="truncate text-[14px] font-semibold text-[#1d1d1f]">
+                                  {p.name}
+                                </p>
+                                <p className="text-[12px] text-[#6e6e73]">
+                                  {p.clientName} · {p.leadOrg.toUpperCase()} · AMC{" "}
+                                  {p.amcPlan}
+                                </p>
+                              </div>
                             </div>
                             <div className="flex shrink-0 items-center gap-3">
                               <div className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-[#f5f5f7] sm:block">
