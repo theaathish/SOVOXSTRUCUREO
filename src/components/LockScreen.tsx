@@ -2,15 +2,20 @@
 
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Lock, RefreshCw, Sparkles } from "lucide-react";
+import { Fingerprint, RefreshCw, Sparkles, Unlock } from "lucide-react";
+import {
+  isPasskeySupported,
+  registerPasskey,
+  verifyPasskey,
+} from "@/lib/passkey";
 
 interface LockScreenProps {
   open: boolean;
   displayName: string;
   email: string;
   avatarUrl: string | null;
-  passcode: string | null;
-  onSetPasscode: (pin: string) => void;
+  passkeyId: string | null;
+  onSavePasskey: (credentialId: string) => void;
   onUnlock: () => void;
   onSignOut: () => void;
 }
@@ -37,9 +42,10 @@ function buildWallpaperUrl(seed: string) {
 export function LockScreen({
   open,
   displayName,
+  email,
   avatarUrl,
-  passcode,
-  onSetPasscode,
+  passkeyId,
+  onSavePasskey,
   onUnlock,
   onSignOut,
 }: LockScreenProps) {
@@ -48,10 +54,14 @@ export function LockScreen({
     Math.floor(Math.random() * LANDSCAPE_SEEDS.length)
   );
   const [customSeed, setCustomSeed] = useState<string | null>(null);
-  const [inputPin, setInputPin] = useState("");
-  const [errorShake, setErrorShake] = useState(false);
+  const [verifying, setVerifying] = useState(false);
   const [errorText, setErrorText] = useState<string | null>(null);
   const [blurActive, setBlurActive] = useState(true);
+  const [supported, setSupported] = useState(true);
+
+  useEffect(() => {
+    setSupported(isPasskeySupported());
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -60,12 +70,11 @@ export function LockScreen({
     return () => clearInterval(id);
   }, [open]);
 
-  // Pick a fresh random landscape each time the lock screen opens
   useEffect(() => {
     if (open) {
       setCustomSeed(`landscape-${Date.now()}-${Math.floor(Math.random() * 999)}`);
-      setInputPin("");
       setErrorText(null);
+      setVerifying(false);
     }
   }, [open]);
 
@@ -78,34 +87,29 @@ export function LockScreen({
     setCustomSeed(`scenic-${Date.now()}-${Math.floor(Math.random() * 1000)}`);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = inputPin.trim();
-
-    if (!passcode) {
-      // First-time browser passcode setup or instant unlock if left blank
-      if (cleaned.length > 0 && cleaned.length < 4) {
-        setErrorText("Use at least 4 characters or leave blank to unlock.");
-        setErrorShake(true);
-        setTimeout(() => setErrorShake(false), 450);
-        return;
-      }
-      if (cleaned.length >= 4) {
-        onSetPasscode(cleaned);
-      }
+  const handlePasskeyAction = async () => {
+    if (!supported) {
       onUnlock();
       return;
     }
 
-    if (cleaned === passcode) {
-      setErrorText(null);
-      setInputPin("");
-      onUnlock();
-    } else {
-      setErrorText("Incorrect passcode");
-      setInputPin("");
-      setErrorShake(true);
-      setTimeout(() => setErrorShake(false), 450);
+    setVerifying(true);
+    setErrorText(null);
+    try {
+      if (passkeyId) {
+        const ok = await verifyPasskey(passkeyId);
+        if (ok) onUnlock();
+      } else {
+        const newId = await registerPasskey(email, displayName);
+        onSavePasskey(newId);
+        onUnlock();
+      }
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : "Passkey verification failed.";
+      setErrorText(msg);
+    } finally {
+      setVerifying(false);
     }
   };
 
@@ -142,7 +146,7 @@ export function LockScreen({
             className="pointer-events-none absolute inset-0 h-full w-full object-cover"
           />
 
-          {/* Apple Frosted Glass Blur & Atmospheric Vignette */}
+          {/* Apple Frosted Glass Blur & Vignette */}
           <div
             className={`pointer-events-none absolute inset-0 transition-all duration-500 ${
               blurActive
@@ -152,8 +156,8 @@ export function LockScreen({
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/55" />
 
-          {/* Top Controls (macOS Menu Bar Style) */}
-          <div className="relative z-10 flex w-full items-center justify-between px-6 py-4 text-[12px] text-white/85">
+          {/* Top Bar */}
+          <div className="relative z-10 flex w-full items-center justify-between px-4 py-4 text-[12px] text-white/85 sm:px-6">
             <div className="flex items-center gap-2">
               <img
                 src="/logos/sovo-logo.jpg"
@@ -165,7 +169,7 @@ export function LockScreen({
                 alt="Strucureo"
                 className="h-5 w-5 rounded-full border border-white/30 object-cover"
               />
-              <span className="font-medium tracking-wide">
+              <span className="hidden font-medium tracking-wide sm:inline">
                 SOVO × Strucureo
               </span>
             </div>
@@ -177,7 +181,7 @@ export function LockScreen({
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-medium backdrop-blur-md transition hover:bg-white/20"
               >
                 <Sparkles className="h-3 w-3" />
-                {blurActive ? "Clear View" : "Blur Glass"}
+                {blurActive ? "Clear" : "Blur"}
               </button>
               <button
                 type="button"
@@ -185,12 +189,12 @@ export function LockScreen({
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-medium backdrop-blur-md transition hover:bg-white/20"
               >
                 <RefreshCw className="h-3 w-3" />
-                New Landscape
+                Landscape
               </button>
             </div>
           </div>
 
-          {/* Center-Top macOS Sonoma Giant Clock */}
+          {/* Giant macOS Clock */}
           <motion.div
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -205,12 +209,8 @@ export function LockScreen({
             </h1>
           </motion.div>
 
-          {/* Bottom macOS User Unlock Capsule */}
-          <motion.div
-            animate={errorShake ? { x: [-8, 8, -6, 6, 0] } : { x: 0 }}
-            transition={{ duration: 0.35 }}
-            className="relative z-10 mb-14 flex w-full max-w-[300px] flex-col items-center px-4 text-center"
-          >
+          {/* Bottom Apple Passkey Unlock Capsule */}
+          <div className="relative z-10 mb-14 flex w-full max-w-[300px] flex-col items-center px-4 text-center">
             {avatarUrl ? (
               <img
                 src={avatarUrl}
@@ -228,41 +228,43 @@ export function LockScreen({
               {displayName}
             </p>
 
-            <form onSubmit={handleSubmit} className="mt-3.5 w-full">
-              <div className="flex items-center rounded-full border border-white/25 bg-white/18 p-1 pl-4 shadow-lg backdrop-blur-xl">
-                <Lock className="mr-2 h-3.5 w-3.5 shrink-0 text-white/70" />
-                <input
-                  type="password"
-                  autoFocus
-                  value={inputPin}
-                  onChange={(e) => {
-                    setErrorText(null);
-                    setInputPin(e.target.value);
-                  }}
-                  placeholder={
-                    passcode ? "Enter Passcode" : "Set PIN or press Enter"
-                  }
-                  className="w-full bg-transparent text-[13px] text-white placeholder-white/65 outline-none"
-                />
-                <button
-                  type="submit"
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/25 text-white transition hover:bg-white/35"
-                  title="Unlock"
-                >
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </form>
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.97 }}
+              disabled={verifying}
+              onClick={handlePasskeyAction}
+              className="mt-4 inline-flex items-center justify-center gap-2 rounded-full border border-white/30 bg-white/20 px-6 py-2.5 text-[13px] font-medium text-white shadow-lg backdrop-blur-xl transition hover:bg-white/30 disabled:opacity-60"
+            >
+              {supported ? (
+                <>
+                  <Fingerprint className="h-4 w-4" />
+                  <span>
+                    {verifying
+                      ? "Verifying..."
+                      : passkeyId
+                      ? "Unlock with Passkey"
+                      : "Set Up Passkey"}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Unlock className="h-4 w-4" />
+                  <span>Tap to Unlock</span>
+                </>
+              )}
+            </motion.button>
 
             {errorText ? (
-              <p className="mt-2 text-[11px] font-medium text-red-200">
+              <p className="mt-2.5 text-[11px] font-medium text-red-200">
                 {errorText}
               </p>
             ) : (
               <p className="mt-2.5 text-[11px] text-white/70">
-                {passcode
-                  ? "Enter browser passcode to unlock"
-                  : "Enter a 4+ digit PIN to save, or press Enter to unlock"}
+                {supported
+                  ? passkeyId
+                    ? "Touch ID, Face ID, or device passkey"
+                    : "Register Touch ID / Face ID for this device"
+                  : "Passkey requires HTTPS (Vercel) or localhost"}
               </p>
             )}
 
@@ -271,9 +273,9 @@ export function LockScreen({
               onClick={onSignOut}
               className="mt-4 text-[11px] text-white/65 underline-offset-2 hover:text-white hover:underline"
             >
-              Switch account or Sign out
+              Sign out
             </button>
-          </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

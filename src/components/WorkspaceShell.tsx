@@ -8,7 +8,7 @@ import {
   Building2,
   Check,
   CreditCard,
-  KeyRound,
+  Fingerprint,
   Lock,
   LogOut,
   Mail,
@@ -27,6 +27,7 @@ import { canManageRoles, getRoleLabel, isPartner } from "@/lib/rbac";
 import { ClientProjectHub } from "@/components/ClientProjectHub";
 import { CommandPalette, type NavKey } from "@/components/CommandPalette";
 import { LockScreen } from "@/components/LockScreen";
+import { isPasskeySupported, registerPasskey } from "@/lib/passkey";
 import type { UserOrg, UserRole } from "@/types/platform";
 
 const formatINR = (n: number) =>
@@ -50,12 +51,11 @@ export function WorkspaceShell() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [teamFilter, setTeamFilter] = useState<"all" | UserOrg>("all");
 
-  // Browser-side Lock Screen / Screensaver state
+  // Browser-side Passkey Lock Screen / Screensaver state
   const [locked, setLocked] = useState(false);
-  const [passcode, setPasscode] = useState<string | null>(null);
+  const [passkeyId, setPasskeyId] = useState<string | null>(null);
   const [lockOnOpen, setLockOnOpen] = useState(false);
-  const [pinDraft, setPinDraft] = useState("");
-  const [pinSaved, setPinSaved] = useState(false);
+  const [passkeyMsg, setPasskeyMsg] = useState<string | null>(null);
 
   // Add Member (3-Side) Modal
   const [addMemberOpen, setAddMemberOpen] = useState(false);
@@ -66,38 +66,51 @@ export function WorkspaceShell() {
   const notifRef = useRef<HTMLDivElement>(null);
   const data = usePlatformData(profile);
 
-  const pinStorageKey = profile
-    ? `sovo_lock_pin_${profile.email.toLowerCase()}`
+  const passkeyStorageKey = profile
+    ? `sovo_passkey_id_${profile.email.toLowerCase()}`
     : null;
   const autoLockKey = profile
     ? `sovo_lock_on_open_${profile.email.toLowerCase()}`
     : null;
 
-  // Load saved browser passcode & auto-lock preference
   useEffect(() => {
-    if (!pinStorageKey || !autoLockKey) return;
-    const savedPin = localStorage.getItem(pinStorageKey);
+    if (!passkeyStorageKey || !autoLockKey) return;
+    const savedId = localStorage.getItem(passkeyStorageKey);
     const savedAuto = localStorage.getItem(autoLockKey) === "true";
-    setPasscode(savedPin);
+    setPasskeyId(savedId);
     setLockOnOpen(savedAuto);
     if (savedAuto) {
       setLocked(true);
     }
-  }, [pinStorageKey, autoLockKey]);
+  }, [passkeyStorageKey, autoLockKey]);
 
-  const handleSavePasscode = (newPin: string) => {
-    if (!pinStorageKey) return;
-    localStorage.setItem(pinStorageKey, newPin);
-    setPasscode(newPin);
-    setPinDraft("");
-    setPinSaved(true);
-    setTimeout(() => setPinSaved(false), 1800);
+  const handleSavePasskey = (credentialId: string) => {
+    if (!passkeyStorageKey) return;
+    localStorage.setItem(passkeyStorageKey, credentialId);
+    setPasskeyId(credentialId);
+    setPasskeyMsg("Passkey enabled");
+    setTimeout(() => setPasskeyMsg(null), 2200);
   };
 
-  const handleClearPasscode = () => {
-    if (!pinStorageKey) return;
-    localStorage.removeItem(pinStorageKey);
-    setPasscode(null);
+  const handleClearPasskey = () => {
+    if (!passkeyStorageKey) return;
+    localStorage.removeItem(passkeyStorageKey);
+    setPasskeyId(null);
+    setPasskeyMsg("Passkey removed");
+    setTimeout(() => setPasskeyMsg(null), 2000);
+  };
+
+  const handleRegisterPasskeyFromAccount = async () => {
+    if (!profile) return;
+    setPasskeyMsg(null);
+    try {
+      const id = await registerPasskey(profile.email, profile.displayName);
+      handleSavePasskey(id);
+    } catch (err) {
+      setPasskeyMsg(
+        err instanceof Error ? err.message : "Could not register passkey."
+      );
+    }
   };
 
   const toggleLockOnOpen = () => {
@@ -216,14 +229,14 @@ export function WorkspaceShell() {
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#1d1d1f]">
-      {/* macOS Sonoma Lock Screen / Random Landscape Screensaver */}
+      {/* macOS Sonoma Lock Screen / Random Landscape Screensaver (Passkey) */}
       <LockScreen
         open={locked}
         displayName={profile.displayName}
         email={profile.email}
         avatarUrl={avatarUrl}
-        passcode={passcode}
-        onSetPasscode={handleSavePasscode}
+        passkeyId={passkeyId}
+        onSavePasskey={handleSavePasskey}
         onUnlock={() => setLocked(false)}
         onSignOut={() => {
           setLocked(false);
@@ -1063,57 +1076,50 @@ export function WorkspaceShell() {
                     </div>
                   </div>
 
-                  {/* Browser Screen Lock & Screensaver Settings */}
+                  {/* Passkey Lock Screen & Screensaver Settings */}
                   <div className="apple-card space-y-4 p-5">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <KeyRound className="h-4 w-4 text-[#0071e3]" />
+                        <Fingerprint className="h-4 w-4 text-[#0071e3]" />
                         <span className="text-[14px] font-semibold">
-                          Browser Screen Lock &amp; Screensaver
+                          Passkey Lock Screen
                         </span>
                       </div>
                       <span className="text-[12px] text-[#6e6e73]">
-                        {passcode ? "Passcode active" : "No passcode set"}
+                        {passkeyId ? "Passkey active" : "Not set up"}
                       </span>
                     </div>
 
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        if (pinDraft.trim().length >= 4) {
-                          handleSavePasscode(pinDraft.trim());
-                        }
-                      }}
-                      className="flex flex-wrap items-center gap-2"
-                    >
-                      <input
-                        type="password"
-                        minLength={4}
-                        value={pinDraft}
-                        onChange={(e) => setPinDraft(e.target.value)}
-                        placeholder={
-                          passcode
-                            ? "New passcode (4+ chars)"
-                            : "Set browser passcode (4+ chars)"
-                        }
-                        className="apple-input h-[36px] max-w-xs px-3 text-[13px]"
-                      />
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
-                        type="submit"
-                        className="h-[36px] rounded-full bg-[#0071e3] px-4 text-[12px] font-medium text-white hover:bg-[#0077ed]"
+                        type="button"
+                        onClick={handleRegisterPasskeyFromAccount}
+                        className="inline-flex h-[36px] items-center gap-1.5 rounded-full bg-[#0071e3] px-4 text-[12px] font-medium text-white hover:bg-[#0077ed]"
                       >
-                        {pinSaved ? "Saved ✓" : "Save Passcode"}
+                        <Fingerprint className="h-3.5 w-3.5" />
+                        {passkeyId ? "Re-register Passkey" : "Set Up Passkey"}
                       </button>
-                      {passcode && (
+                      {passkeyId && (
                         <button
                           type="button"
-                          onClick={handleClearPasscode}
-                          className="h-[36px] rounded-full border border-[#d2d2d7] px-3 text-[12px] text-[#6e6e73] hover:text-red-600"
+                          onClick={handleClearPasskey}
+                          className="h-[36px] rounded-full border border-[#d2d2d7] px-3.5 text-[12px] text-[#6e6e73] hover:text-red-600"
                         >
                           Remove
                         </button>
                       )}
-                    </form>
+                      {!isPasskeySupported() && (
+                        <span className="text-[11px] text-[#6e6e73]">
+                          Requires HTTPS (Vercel) or localhost
+                        </span>
+                      )}
+                    </div>
+
+                    {passkeyMsg && (
+                      <p className="text-[12px] font-medium text-[#0066cc]">
+                        {passkeyMsg}
+                      </p>
+                    )}
 
                     <label className="flex cursor-pointer items-center gap-2.5 text-[13px] text-[#1d1d1f]">
                       <input
