@@ -1064,14 +1064,9 @@ export function ClientProjectHub({
 
                             {/* Center Info */}
                             <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="rounded bg-[#f0f7ff] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#0066cc]">
-                                  {entry.refCode}
-                                </span>
-                                <p className="truncate text-[13px] font-medium text-[#1d1d1f] group-hover:text-[#0066cc]">
-                                  {entry.title}
-                                </p>
-                              </div>
+                              <p className="truncate text-[13px] font-medium text-[#1d1d1f] group-hover:text-[#0066cc]">
+                                {entry.title}
+                              </p>
                               <p className="mt-0.5 truncate text-[11px] text-[#6e6e73]">
                                 {entry.meta}
                               </p>
@@ -1355,14 +1350,9 @@ export function ClientProjectHub({
                                     </div>
                                   ) : (
                                     <>
-                                      <div className="flex flex-wrap items-center gap-1.5">
-                                        <span className="rounded bg-[#f0f7ff] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#0066cc]">
-                                          {task.id.slice(0, 7)}
-                                        </span>
-                                        <p className="text-[13.5px] font-medium text-[#1d1d1f]">
-                                          {task.title}
-                                        </p>
-                                      </div>
+                                      <p className="text-[13.5px] font-medium text-[#1d1d1f]">
+                                        {task.title}
+                                      </p>
                                       <p className="mt-0.5 text-[11px] text-[#6e6e73] tabular-nums">
                                         {task.assigneeOrg.toUpperCase()} ·{" "}
                                         {task.dueDate}
