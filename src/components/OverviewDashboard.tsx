@@ -427,32 +427,27 @@ export function OverviewDashboard({
                   key={p.id}
                   type="button"
                   onClick={onOpenProjects}
-                  className="flex w-full flex-col gap-3 rounded-[16px] border border-[#d6e6ff] bg-gradient-to-r from-[#f0f7ff] via-[#f8fbff] to-white px-4 py-3.5 text-left transition hover:border-[#0071e3]/40 sm:flex-row sm:items-center sm:justify-between"
+                  className="relative flex w-full flex-col gap-3 overflow-hidden rounded-[16px] border border-[#d6e6ff] bg-gradient-to-r from-[#f0f7ff] via-[#f8fbff] to-white px-4 py-3.5 text-left transition hover:border-[#0071e3]/40 sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div className="flex min-w-0 items-center gap-3">
-                    {p.logoUrl ? (
-                      <img
-                        src={p.logoUrl}
-                        alt={p.name}
-                        className="h-10 w-10 shrink-0 rounded-[10px] border border-[#d6e6ff] bg-white object-contain p-1"
-                      />
-                    ) : (
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#0071e3] text-[13px] font-semibold text-white">
-                        {p.name.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    <div className="min-w-0">
-                      <p className="truncate text-[14px] font-semibold text-[#1d1d1f]">
-                        {p.name}
-                      </p>
-                      <p className="truncate text-[11px] text-[#6e6e73]">
-                        {p.clientName}
-                      </p>
-                    </div>
+                  {p.logoUrl && (
+                    <img
+                      src={p.logoUrl}
+                      alt=""
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -right-3 -bottom-3 h-28 w-28 object-contain opacity-[0.12] blur-[2px]"
+                    />
+                  )}
+                  <div className="relative z-10 min-w-0">
+                    <p className="truncate text-[14px] font-semibold text-[#1d1d1f]">
+                      {p.name}
+                    </p>
+                    <p className="truncate text-[11px] text-[#6e6e73]">
+                      {p.clientName}
+                    </p>
                   </div>
 
                   {/* Centered Clean Info */}
-                  <div className="flex flex-wrap items-center gap-3 text-[12px] text-[#6e6e73] tabular-nums sm:justify-center">
+                  <div className="relative z-10 flex flex-wrap items-center gap-3 text-[12px] text-[#6e6e73] tabular-nums sm:justify-center">
                     {domain && (
                       <span className="inline-flex items-center gap-1 font-medium text-[#0066cc]">
                         <Globe className="h-3.5 w-3.5" />
@@ -467,7 +462,9 @@ export function OverviewDashboard({
                     </span>
                   </div>
 
-                  <MiniRing value={p.progress} size={38} />
+                  <div className="relative z-10">
+                    <MiniRing value={p.progress} size={38} />
+                  </div>
                 </button>
               );
             })}

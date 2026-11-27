@@ -593,7 +593,7 @@ export function ClientProjectHub({
                           src={c.logoUrl}
                           alt=""
                           aria-hidden="true"
-                          className="pointer-events-none absolute -right-4 -bottom-4 h-32 w-32 object-contain opacity-[0.08] blur-[4px]"
+                          className="pointer-events-none absolute -right-3 -bottom-3 h-32 w-32 object-contain opacity-[0.12] blur-[2px]"
                         />
                       )}
 
@@ -603,22 +603,9 @@ export function ClientProjectHub({
                           setSelectedClientEmail(c.email);
                           setNoteDraft(c.quickNote);
                         }}
-                        className="relative z-10 flex w-full items-center gap-3.5 p-4 text-left"
+                        className="relative z-10 flex w-full items-center p-4 text-left"
                       >
-                        {/* Left Client Logo Image */}
-                        {c.logoUrl ? (
-                          <img
-                            src={c.logoUrl}
-                            alt={c.company}
-                            className="h-14 w-14 shrink-0 rounded-[12px] border border-[#d6e6ff] bg-white object-contain p-1.5 shadow-xs"
-                          />
-                        ) : (
-                          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[12px] bg-[#0071e3] text-[18px] font-semibold text-white">
-                            {c.company.charAt(0).toUpperCase()}
-                          </div>
-                        )}
-
-                        <div className="min-w-0 flex-1 pr-10">
+                        <div className="min-w-0 flex-1 pr-12">
                           <h3 className="text-[15px] font-semibold leading-snug text-[#1d1d1f]">
                             {c.company}
                           </h3>
@@ -814,40 +801,26 @@ export function ClientProjectHub({
                           src={logo}
                           alt=""
                           aria-hidden="true"
-                          className="pointer-events-none absolute -right-4 -bottom-4 h-28 w-28 object-contain opacity-[0.07] blur-[4px]"
+                          className="pointer-events-none absolute -right-3 -bottom-3 h-28 w-28 object-contain opacity-[0.12] blur-[2px]"
                         />
                       )}
 
                       <div className="relative z-10 flex flex-col gap-3.5 p-4 sm:flex-row sm:items-center sm:justify-between">
-                        {/* Left: Logo + Project Name */}
+                        {/* Left: Project Name */}
                         <button
                           type="button"
                           onClick={() => {
                             setSelectedProjectId(proj.id);
                             setProjectSegment("tasks");
                           }}
-                          className="flex min-w-0 items-center gap-3 text-left sm:w-[230px] sm:shrink-0"
+                          className="min-w-0 text-left sm:w-[210px] sm:shrink-0"
                         >
-                          {logo ? (
-                            <img
-                              src={logo}
-                              alt={proj.name}
-                              className="h-12 w-12 shrink-0 rounded-[12px] border border-[#d6e6ff] bg-white object-contain p-1.5 shadow-xs"
-                            />
-                          ) : (
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] bg-[#0071e3] text-[15px] font-semibold text-white">
-                              {proj.name.charAt(0).toUpperCase()}
-                            </div>
-                          )}
-
-                          <div className="min-w-0">
-                            <h3 className="truncate text-[15px] font-semibold leading-snug text-[#1d1d1f] group-hover:text-[#0066cc]">
-                              {proj.name}
-                            </h3>
-                            <p className="mt-0.5 text-[11px] text-[#6e6e73]">
-                              {proj.leadOrg.toUpperCase()} · AMC {proj.amcPlan}
-                            </p>
-                          </div>
+                          <h3 className="truncate text-[15px] font-semibold leading-snug text-[#1d1d1f] group-hover:text-[#0066cc]">
+                            {proj.name}
+                          </h3>
+                          <p className="mt-0.5 text-[11px] text-[#6e6e73]">
+                            {proj.leadOrg.toUpperCase()} · AMC {proj.amcPlan}
+                          </p>
                         </button>
 
                         {/* Center: Live Business Info Strip */}
