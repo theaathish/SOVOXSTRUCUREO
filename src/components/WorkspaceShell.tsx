@@ -10,6 +10,7 @@ import {
   CreditCard,
   KeyRound,
   Lock,
+  LogOut,
   Mail,
   MessageSquare,
   Plus,
@@ -258,7 +259,7 @@ export function WorkspaceShell() {
               alt="Strucureo"
               className="h-6 w-6 shrink-0 rounded-full border border-[#e5e5ea] object-cover"
             />
-            <span className="ml-0.5 truncate text-[15px] font-semibold tracking-[-0.02em] text-[#1d1d1f] sm:ml-1 sm:text-[18px]">
+            <span className="ml-1 hidden truncate text-[18px] font-semibold tracking-[-0.02em] text-[#1d1d1f] sm:inline">
               SOVO × Strucureo
             </span>
           </button>
@@ -452,9 +453,11 @@ export function WorkspaceShell() {
             <button
               type="button"
               onClick={logout}
-              className="rounded-full bg-[#0071e3] px-2.5 py-1 text-[11px] text-white hover:bg-[#0077ed] sm:px-3.5 sm:text-[12px]"
+              title="Sign out"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0071e3] text-white hover:bg-[#0077ed] sm:h-auto sm:w-auto sm:px-3.5 sm:py-1 sm:text-[12px]"
             >
-              Sign out
+              <LogOut className="h-3.5 w-3.5 sm:hidden" />
+              <span className="hidden sm:inline">Sign out</span>
             </button>
           </div>
         </div>
@@ -1212,8 +1215,8 @@ export function WorkspaceShell() {
         )}
       </AnimatePresence>
 
-      {/* Clean Apple Account Footer (hidden behind bottom bar on mobile unless scrolled) */}
-      <footer className="mt-auto border-t border-[#e5e5ea] bg-[#f5f5f7] pb-20 pt-4 text-[12px] text-[#6e6e73] md:py-4">
+      {/* Clean Apple Account Footer (Desktop only; mobile uses bottom tab bar) */}
+      <footer className="mt-auto hidden border-t border-[#e5e5ea] bg-[#f5f5f7] py-4 text-[12px] text-[#6e6e73] md:block">
         <div className="mx-auto flex max-w-[980px] flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
           <span>
             Copyright © {new Date().getFullYear()} SOVO × Strucureo. All rights
