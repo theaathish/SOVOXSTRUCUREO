@@ -1,0 +1,110 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() && request.auth.token.email == 'aathishpirate@gmail.com';
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function userRole() {
+      return isSuperAdmin() ? 'strucureo_admin' : userDoc().role;
+    }
+
+    function isApproved() {
+      return isSuperAdmin() || userDoc().approvalStatus == 'approved';
+    }
+
+    function isStrucureo() {
+      return isSignedIn() && isApproved() && (userRole() == 'strucureo_admin' || userRole() == 'strucureo_member');
+    }
+
+    function isSovo() {
+      return isSignedIn() && isApproved() && (userRole() == 'sovo_admin' || userRole() == 'sovo_member');
+    }
+
+    function isPartner() {
+      return isStrucureo() || isSovo();
+    }
+
+    function isAdmin() {
+      return isSignedIn() && isApproved() && (userRole() == 'strucureo_admin' || userRole() == 'sovo_admin');
+    }
+
+    // Users & Approval Gate
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isPartner());
+      allow create: if isSignedIn() && request.auth.uid == uid;
+      allow update: if isAdmin() || (
+        isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.org == resource.data.org
+      );
+      allow delete: if isSuperAdmin();
+    }
+
+    // Team Invites (Pre-added SOVO, Strucureo, or Client accounts)
+    match /teamInvites/{inviteId} {
+      allow read: if isPartner()
+        || (isSignedIn() && resource.data.email == request.auth.token.email);
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Clients (SOVO / Strucureo manage; clients can read their own record)
+    match /clients/{clientId} {
+      allow read: if isPartner()
+        || (isSignedIn() && resource.data.email == request.auth.token.email);
+      allow create, update, delete: if isPartner();
+    }
+
+    // Projects (under Clients)
+    match /projects/{projectId} {
+      allow read: if isPartner()
+        || (isSignedIn() && resource.data.clientEmail == request.auth.token.email);
+      allow create, update, delete: if isPartner();
+    }
+
+    // Tasks (under Projects)
+    match /tasks/{taskId} {
+      allow read: if isPartner() || (isSignedIn() && isApproved());
+      allow create, delete: if isPartner();
+      allow update: if isPartner()
+        || (isSignedIn() && isApproved() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clientSignOff']));
+    }
+
+    // Tickets & Responses
+    match /tickets/{ticketId} {
+      allow read: if isPartner()
+        || (isSignedIn() && isApproved() && (resource.data.createdByEmail == request.auth.token.email || resource.data.clientEmail == request.auth.token.email));
+      allow create: if isSignedIn() && isApproved();
+      allow update: if isPartner()
+        || (isSignedIn() && isApproved() && resource.data.createdByEmail == request.auth.token.email);
+      allow delete: if isAdmin();
+
+      match /messages/{messageId} {
+        allow read: if isPartner()
+          || (isSignedIn() && isApproved() && resource.data.visibility == 'public');
+        allow create: if isPartner()
+          || (isSignedIn() && isApproved() && request.resource.data.visibility == 'public');
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    // Concierge Invoices
+    match /invoices/{invoiceId} {
+      allow read: if isPartner()
+        || (isSignedIn() && isApproved() && resource.data.clientEmail == request.auth.token.email);
+      allow create: if isPartner();
+      allow update: if isSovo() || userRole() == 'strucureo_admin';
+      allow delete: if isAdmin();
+    }
+  }
+}
