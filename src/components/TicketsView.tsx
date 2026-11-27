@@ -157,7 +157,7 @@ export function TicketsView({
         </div>
       ) : (
         <div className="apple-card grid min-h-[420px] overflow-hidden lg:grid-cols-12">
-          <div className="divide-y divide-[#e5e5ea] border-b border-[#e5e5ea] lg:col-span-4 lg:border-r lg:border-b-0">
+          <div className="max-h-[190px] divide-y divide-[#e5e5ea] overflow-y-auto border-b border-[#e5e5ea] lg:col-span-4 lg:max-h-none lg:border-r lg:border-b-0">
             {tickets.map((t) => {
               const selected = activeTicket?.id === t.id;
               return (

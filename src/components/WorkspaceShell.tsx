@@ -242,32 +242,32 @@ export function WorkspaceShell() {
 
       {/* Top Sticky Apple Bar */}
       <header className="sticky top-0 z-30 border-b border-[#e5e5ea] bg-white/92 backdrop-blur-md">
-        <div className="mx-auto flex h-[52px] max-w-[980px] items-center justify-between gap-4 px-6">
+        <div className="mx-auto flex h-[52px] max-w-[980px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
           <button
             type="button"
             onClick={() => setActiveTab("projects")}
-            className="flex items-center gap-2 text-left"
+            className="flex min-w-0 items-center gap-1.5 text-left sm:gap-2"
           >
             <img
               src="/logos/sovo-logo.jpg"
               alt="SOVO"
-              className="h-6 w-6 rounded-full border border-[#e5e5ea] object-cover"
+              className="h-6 w-6 shrink-0 rounded-full border border-[#e5e5ea] object-cover"
             />
             <img
               src="/logos/strucureo-logo.png"
               alt="Strucureo"
-              className="h-6 w-6 rounded-full border border-[#e5e5ea] object-cover"
+              className="h-6 w-6 shrink-0 rounded-full border border-[#e5e5ea] object-cover"
             />
-            <span className="ml-1 text-[18px] font-semibold tracking-[-0.02em] text-[#1d1d1f]">
+            <span className="ml-0.5 truncate text-[15px] font-semibold tracking-[-0.02em] text-[#1d1d1f] sm:ml-1 sm:text-[18px]">
               SOVO × Strucureo
             </span>
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#d2d2d7] px-3 py-1 text-[12px] text-[#6e6e73] hover:text-[#1d1d1f]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#d2d2d7] px-2.5 text-[12px] text-[#6e6e73] hover:text-[#1d1d1f] sm:px-3"
               title="Search (⌘K)"
             >
               <Search className="h-3.5 w-3.5" />
@@ -308,7 +308,7 @@ export function WorkspaceShell() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4, scale: 0.98 }}
                       transition={{ duration: 0.14 }}
-                      className="absolute right-0 mt-2 w-[340px] overflow-hidden rounded-[14px] border border-[#d2d2d7] bg-white shadow-2xl sm:w-[380px]"
+                      className="fixed inset-x-3 top-[58px] z-50 overflow-hidden rounded-[14px] border border-[#d2d2d7] bg-white shadow-2xl sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-[380px]"
                     >
                       <div className="flex items-center justify-between border-b border-[#e5e5ea] bg-[#fbfbfd] px-4 py-3">
                         <span className="text-[13px] font-semibold text-[#1d1d1f]">
@@ -452,7 +452,7 @@ export function WorkspaceShell() {
             <button
               type="button"
               onClick={logout}
-              className="rounded-full bg-[#0071e3] px-3.5 py-1 text-[12px] text-white hover:bg-[#0077ed]"
+              className="rounded-full bg-[#0071e3] px-2.5 py-1 text-[11px] text-white hover:bg-[#0077ed] sm:px-3.5 sm:text-[12px]"
             >
               Sign out
             </button>
@@ -460,29 +460,8 @@ export function WorkspaceShell() {
         </div>
       </header>
 
-      {/* Mobile Nav */}
-      <div className="flex gap-4 overflow-x-auto border-b border-[#e5e5ea] px-6 py-2.5 md:hidden">
-        {navItems
-          .filter((i) => !i.hidden)
-          .map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setActiveTab(item.key)}
-              className={`shrink-0 text-[13px] ${
-                activeTab === item.key
-                  ? "font-semibold text-[#0066cc]"
-                  : "text-[#1d1d1f]"
-              }`}
-            >
-              {item.label}
-              {item.badge ? ` (${item.badge})` : ""}
-            </button>
-          ))}
-      </div>
-
       {/* Main Centered Two-Column Workspace */}
-      <main className="mx-auto flex w-full max-w-[980px] flex-1 flex-col gap-10 px-6 py-9 md:flex-row md:gap-12">
+      <main className="mx-auto flex w-full max-w-[980px] flex-1 flex-col gap-6 px-4 py-6 pb-24 sm:px-6 md:flex-row md:gap-12 md:py-9 md:pb-9">
         <aside className="hidden w-[196px] shrink-0 md:block">
           <div className="sticky top-[84px]">
             <button
@@ -847,7 +826,7 @@ export function WorkspaceShell() {
                     </div>
                   )}
 
-                  <div className="inline-flex gap-1 rounded-[10px] bg-[#f5f5f7] p-1">
+                  <div className="grid w-full grid-cols-4 gap-1 rounded-[10px] bg-[#f5f5f7] p-1 sm:inline-flex sm:w-auto">
                     {(
                       [
                         { key: "all", label: "All" },
@@ -860,7 +839,7 @@ export function WorkspaceShell() {
                         key={f.key}
                         type="button"
                         onClick={() => setTeamFilter(f.key)}
-                        className={`rounded-[8px] px-3.5 py-1 text-[12px] font-medium transition ${
+                        className={`rounded-[8px] px-2 py-1.5 text-[12px] font-medium transition sm:px-3.5 sm:py-1 ${
                           teamFilter === f.key
                             ? "bg-white text-[#1d1d1f] shadow-xs"
                             : "text-[#6e6e73] hover:text-[#1d1d1f]"
@@ -1220,9 +1199,9 @@ export function WorkspaceShell() {
         )}
       </AnimatePresence>
 
-      {/* Clean Apple Account Footer */}
-      <footer className="mt-auto border-t border-[#e5e5ea] bg-[#f5f5f7] py-4 text-[12px] text-[#6e6e73]">
-        <div className="mx-auto flex max-w-[980px] flex-wrap items-center justify-between gap-2 px-6">
+      {/* Clean Apple Account Footer (hidden behind bottom bar on mobile unless scrolled) */}
+      <footer className="mt-auto border-t border-[#e5e5ea] bg-[#f5f5f7] pb-20 pt-4 text-[12px] text-[#6e6e73] md:py-4">
+        <div className="mx-auto flex max-w-[980px] flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
           <span>
             Copyright © {new Date().getFullYear()} SOVO × Strucureo. All rights
             reserved.
@@ -1248,6 +1227,64 @@ export function WorkspaceShell() {
           </div>
         </div>
       </footer>
+
+      {/* Native iOS-Style Bottom Tab Bar (Mobile Only) */}
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e5e5ea] bg-white/95 backdrop-blur-lg md:hidden">
+        <div
+          className="mx-auto grid max-w-md px-2 py-1.5"
+          style={{
+            gridTemplateColumns: `repeat(${
+              navItems.filter((i) => !i.hidden).length
+            }, minmax(0, 1fr))`,
+            paddingBottom: "max(0.45rem, env(safe-area-inset-bottom))",
+          }}
+        >
+          {navItems
+            .filter((i) => !i.hidden)
+            .map((item) => {
+              const active = activeTab === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setActiveTab(item.key)}
+                  className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-medium transition ${
+                    active ? "text-[#0071e3]" : "text-[#6e6e73]"
+                  }`}
+                >
+                  <span className="relative">
+                    {item.key === "projects" && (
+                      <Building2 className="h-5 w-5" />
+                    )}
+                    {item.key === "overview" && (
+                      <Activity className="h-5 w-5" />
+                    )}
+                    {item.key === "team" && <UserPlus className="h-5 w-5" />}
+                    {item.key === "profile" &&
+                      (avatarUrl ? (
+                        <img
+                          src={avatarUrl}
+                          alt={profile.displayName}
+                          referrerPolicy="no-referrer"
+                          className={`h-5 w-5 rounded-full object-cover ${
+                            active ? "ring-2 ring-[#0071e3]" : ""
+                          }`}
+                        />
+                      ) : (
+                        <UserCheck className="h-5 w-5" />
+                      ))}
+                    {item.badge !== undefined && (
+                      <span className="absolute -top-1 -right-2 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-[#0071e3] px-1 text-[9px] font-semibold text-white">
+                        {item.badge}
+                      </span>
+                    )}
+                  </span>
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+        </div>
+      </nav>
     </div>
   );
 }

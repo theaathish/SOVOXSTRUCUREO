@@ -129,7 +129,7 @@ export function LockScreen({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-between overflow-hidden bg-[#0a0a0d] text-white select-none"
+          className="fixed inset-0 z-[100] flex h-[100dvh] flex-col items-center justify-between overflow-hidden bg-[#0a0a0d] text-white select-none"
         >
           {/* Random Scenic Landscape Wallpaper */}
           <motion.img
@@ -197,10 +197,10 @@ export function LockScreen({
             transition={{ delay: 0.08, duration: 0.45 }}
             className="relative z-10 mt-2 flex flex-col items-center text-center"
           >
-            <p className="text-[20px] font-medium tracking-tight text-white/90 drop-shadow-sm sm:text-[22px]">
+            <p className="text-[17px] font-medium tracking-tight text-white/90 drop-shadow-sm sm:text-[22px]">
               {dateStr}
             </p>
-            <h1 className="mt-1 text-[82px] font-bold leading-none tracking-[-0.04em] text-white/95 drop-shadow-md tabular-nums sm:text-[104px]">
+            <h1 className="mt-1 text-[64px] font-bold leading-none tracking-[-0.04em] text-white/95 drop-shadow-md tabular-nums sm:text-[104px]">
               {timeStr}
             </h1>
           </motion.div>

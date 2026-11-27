@@ -29,22 +29,22 @@ export function AuthGate() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-white text-[#1d1d1f]">
+    <div className="flex min-h-[100dvh] flex-col justify-between bg-white text-[#1d1d1f]">
       {/* Exact account.apple.com Top Bar */}
       <header className="sticky top-0 z-20 border-b border-[#e5e5ea] bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-[52px] max-w-[980px] items-center justify-between px-6">
-          <div className="flex items-center gap-2.5">
+        <div className="mx-auto flex h-[52px] max-w-[980px] items-center justify-between gap-2 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2">
             <img
               src="/logos/sovo-logo.jpg"
               alt="SOVO"
-              className="h-6 w-6 rounded-full border border-[#e5e5ea] object-cover"
+              className="h-6 w-6 shrink-0 rounded-full border border-[#e5e5ea] object-cover"
             />
             <img
               src="/logos/strucureo-logo.png"
               alt="Strucureo"
-              className="h-6 w-6 rounded-full border border-[#e5e5ea] object-cover"
+              className="h-6 w-6 shrink-0 rounded-full border border-[#e5e5ea] object-cover"
             />
-            <span className="ml-1 text-[19px] font-semibold tracking-[-0.02em] text-[#1d1d1f]">
+            <span className="ml-0.5 truncate text-[16px] font-semibold tracking-[-0.02em] text-[#1d1d1f] sm:text-[19px]">
               SOVO × Strucureo
             </span>
           </div>

@@ -270,8 +270,8 @@ export function BillingView({
                   </p>
                 </div>
 
-                <div className="flex flex-col items-end gap-2">
-                  <p className="text-[24px] font-semibold tracking-[-0.02em] text-[#1d1d1f] tabular-nums">
+                <div className="flex w-full flex-col items-start gap-2 sm:w-auto sm:items-end">
+                  <p className="text-[22px] font-semibold tracking-[-0.02em] text-[#1d1d1f] tabular-nums sm:text-[24px]">
                     {formatINR(activeInvoice.amount)}
                   </p>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -507,7 +507,7 @@ export function BillingView({
               exit={{ opacity: 0, scale: 0.98 }}
               onClick={(e) => e.stopPropagation()}
               onSubmit={handleSave}
-              className="w-full max-w-xl rounded-[14px] border border-[#d2d2d7] bg-white p-6 shadow-2xl"
+              className="max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-[14px] border border-[#d2d2d7] bg-white p-5 shadow-2xl sm:p-6"
             >
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="text-[17px] font-semibold text-[#1d1d1f]">

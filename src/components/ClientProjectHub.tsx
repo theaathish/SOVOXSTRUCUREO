@@ -842,8 +842,8 @@ export function ClientProjectHub({
               </div>
             </div>
 
-            {/* Apple Spring Segmented Bar */}
-            <div className="inline-flex w-full flex-wrap gap-1 rounded-[12px] bg-[#f5f5f7] p-1 sm:w-auto">
+            {/* Apple Spring Segmented Bar (4-column single row on mobile) */}
+            <div className="grid w-full grid-cols-4 gap-1 rounded-[12px] bg-[#f5f5f7] p-1 sm:inline-flex sm:w-auto">
               {(
                 [
                   {
@@ -878,7 +878,7 @@ export function ClientProjectHub({
                     key={seg.key}
                     type="button"
                     onClick={() => setProjectSegment(seg.key)}
-                    className={`relative flex items-center gap-1.5 rounded-[9px] px-3.5 py-1.5 text-[13px] font-medium transition ${
+                    className={`relative flex items-center justify-center gap-1 rounded-[9px] px-1.5 py-2 text-[11px] font-medium transition sm:justify-start sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-[13px] ${
                       active ? "text-[#1d1d1f]" : "text-[#6e6e73]"
                     }`}
                   >
@@ -893,11 +893,11 @@ export function ClientProjectHub({
                         className="absolute inset-0 rounded-[9px] bg-white shadow-xs"
                       />
                     )}
-                    <span className="relative z-10 flex items-center gap-1.5">
-                      <Icon className="h-3.5 w-3.5 text-[#0071e3]" />
+                    <span className="relative z-10 flex items-center gap-1 sm:gap-1.5">
+                      <Icon className="hidden h-3.5 w-3.5 text-[#0071e3] sm:block" />
                       <span>{seg.label}</span>
                       {"count" in seg && seg.count !== undefined && (
-                        <span className="text-[11px] text-[#86868b] tabular-nums">
+                        <span className="text-[10px] text-[#86868b] tabular-nums sm:text-[11px]">
                           {seg.count}
                         </span>
                       )}
