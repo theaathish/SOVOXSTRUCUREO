@@ -18,6 +18,7 @@ html,
 body {
   background-color: var(--apple-bg);
   color: var(--apple-ink);
+  overflow-x: hidden;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
     "Helvetica Neue", Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;

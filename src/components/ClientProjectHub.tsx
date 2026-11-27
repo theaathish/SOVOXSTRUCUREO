@@ -537,15 +537,15 @@ export function ClientProjectHub({
             transition={{ duration: 0.18 }}
             className="space-y-5"
           >
-            <div className="flex items-center justify-between gap-3">
-              <h1 className="text-[28px] font-semibold tracking-[-0.025em] text-[#1d1d1f]">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h1 className="text-[26px] font-semibold tracking-[-0.025em] text-[#1d1d1f] sm:text-[28px]">
                 Clients
               </h1>
-              <div className="flex items-center gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
                 <button
                   type="button"
                   onClick={openCreateClient}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0071e3] px-4 py-1.5 text-[13px] font-medium text-white hover:bg-[#0077ed]"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0071e3] px-3.5 py-2 text-[12px] font-medium text-white hover:bg-[#0077ed] sm:px-4 sm:py-1.5 sm:text-[13px]"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   New Client
@@ -553,7 +553,7 @@ export function ClientProjectHub({
                 <button
                   type="button"
                   onClick={openCreateProject}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#d2d2d7] bg-white px-4 py-1.5 text-[13px] font-medium text-[#1d1d1f] hover:bg-[#f5f5f7]"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#d2d2d7] bg-white px-3.5 py-2 text-[12px] font-medium text-[#1d1d1f] hover:bg-[#f5f5f7] sm:px-4 sm:py-1.5 sm:text-[13px]"
                 >
                   <Plus className="h-3.5 w-3.5 text-[#0071e3]" />
                   New Project
@@ -566,7 +566,7 @@ export function ClientProjectHub({
                 No clients yet. Click <strong>New Client</strong> to start.
               </div>
             ) : (
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-3.5 sm:grid-cols-2">
                 {unifiedClients.map((c) => {
                   const due = invoices
                     .filter((i) => i.clientEmail.toLowerCase() === c.email)
@@ -581,19 +581,78 @@ export function ClientProjectHub({
                   return (
                     <motion.div
                       key={c.email}
-                      whileHover={{ y: -3 }}
-                      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                      className="group relative overflow-hidden rounded-[22px] border border-[#e5e5ea] bg-white shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-shadow hover:shadow-[0_14px_38px_rgba(0,0,0,0.09)]"
+                      whileHover={{ y: -2 }}
+                      transition={{ duration: 0.2 }}
+                      className="group relative overflow-hidden rounded-[16px] border border-[#d6e6ff] bg-gradient-to-br from-[#f0f7ff] via-[#f8fbff] to-white shadow-[0_2px_12px_rgba(0,113,227,0.06)] transition-shadow hover:border-[#0071e3]/40 hover:shadow-[0_8px_24px_rgba(0,113,227,0.12)]"
                     >
-                      {/* Top-right Frosted Glass CRUD Controls */}
-                      <div className="absolute top-3.5 right-3.5 z-20 flex items-center gap-1 rounded-full border border-black/[0.06] bg-white/80 p-1 backdrop-blur-md">
+                      {/* Soft blurred client logo watermark in background */}
+                      {c.logoUrl && (
+                        <img
+                          src={c.logoUrl}
+                          alt=""
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -right-4 -bottom-4 h-32 w-32 object-contain opacity-[0.08] blur-[4px]"
+                        />
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedClientEmail(c.email);
+                          setNoteDraft(c.quickNote);
+                        }}
+                        className="relative z-10 flex w-full items-center gap-3.5 p-4 text-left"
+                      >
+                        {/* Left Client Logo Image */}
+                        {c.logoUrl ? (
+                          <img
+                            src={c.logoUrl}
+                            alt={c.company}
+                            className="h-14 w-14 shrink-0 rounded-[12px] border border-[#d6e6ff] bg-white object-contain p-1.5 shadow-xs"
+                          />
+                        ) : (
+                          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[12px] bg-[#0071e3] text-[18px] font-semibold text-white">
+                            {c.company.charAt(0).toUpperCase()}
+                          </div>
+                        )}
+
+                        <div className="min-w-0 flex-1 pr-10">
+                          <h3 className="text-[15px] font-semibold leading-snug text-[#1d1d1f]">
+                            {c.company}
+                          </h3>
+                          <p className="mt-0.5 truncate text-[12px] text-[#6e6e73]">
+                            {c.email}
+                          </p>
+                          <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
+                            <span className="font-medium text-[#6e6e73] tabular-nums">
+                              {c.projectList.length}{" "}
+                              {c.projectList.length === 1
+                                ? "project"
+                                : "projects"}{" "}
+                              · {c.leadOrg.toUpperCase()}
+                            </span>
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums ${
+                                due > 0
+                                  ? "bg-[#0071e3]/10 text-[#0066cc]"
+                                  : "bg-emerald-500/10 text-emerald-700"
+                              }`}
+                            >
+                              {due > 0 ? `${formatINR(due)} due` : "Settled"}
+                            </span>
+                          </div>
+                        </div>
+                      </button>
+
+                      {/* Clean Top-Right Edit / Delete */}
+                      <div className="absolute top-3 right-3 z-20 flex items-center gap-0.5">
                         <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
                             openEditClient(c);
                           }}
-                          className="rounded-full p-1.5 text-[#6e6e73] transition hover:bg-black/[0.06] hover:text-[#1d1d1f]"
+                          className="rounded-full p-1.5 text-[#6e6e73] hover:bg-white/80 hover:text-[#1d1d1f]"
                           title="Edit Client"
                         >
                           <Pencil className="h-3.5 w-3.5" />
@@ -605,81 +664,13 @@ export function ClientProjectHub({
                               e.stopPropagation();
                               handleDeleteClient(c);
                             }}
-                            className="rounded-full p-1.5 text-[#6e6e73] transition hover:bg-red-50 hover:text-red-600"
+                            className="rounded-full p-1.5 text-[#6e6e73] hover:bg-red-50 hover:text-red-600"
                             title="Delete Client"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         )}
                       </div>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedClientEmail(c.email);
-                          setNoteDraft(c.quickNote);
-                        }}
-                        className="block w-full text-left"
-                      >
-                        {/* Apple Showcase Visual Header with Client Logo as Background */}
-                        <div className="relative flex h-[138px] items-center justify-center overflow-hidden bg-[#f5f5f7]">
-                          {c.logoUrl ? (
-                            <>
-                              {/* Ambient diffused logo color backdrop */}
-                              <img
-                                src={c.logoUrl}
-                                alt=""
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-0 h-full w-full scale-150 object-cover opacity-25 blur-[28px] saturate-150 transition-transform duration-500 group-hover:scale-[1.65]"
-                              />
-                              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/30 via-white/10 to-white/60" />
-                              {/* Crisp floating client brand mark */}
-                              <img
-                                src={c.logoUrl}
-                                alt={c.company}
-                                className="relative z-10 h-20 max-w-[160px] object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
-                              />
-                            </>
-                          ) : (
-                            <div className="flex h-16 w-16 items-center justify-center rounded-[18px] bg-white text-[26px] font-semibold tracking-tight text-[#1d1d1f] shadow-sm">
-                              {c.company.charAt(0).toUpperCase()}
-                            </div>
-                          )}
-
-                          {/* Lead Org Pill */}
-                          <span className="absolute top-3.5 left-3.5 z-10 rounded-full border border-black/[0.06] bg-white/80 px-2.5 py-1 text-[10px] font-semibold tracking-wider uppercase text-[#1d1d1f] backdrop-blur-md">
-                            {c.leadOrg}
-                          </span>
-                        </div>
-
-                        {/* Clean Apple Frosted Content Sheet */}
-                        <div className="border-t border-[#f0f0f5] bg-white p-5">
-                          <h3 className="text-[17px] font-semibold leading-snug tracking-[-0.015em] text-[#1d1d1f]">
-                            {c.company}
-                          </h3>
-                          <p className="mt-0.5 truncate text-[13px] text-[#6e6e73]">
-                            {c.email}
-                          </p>
-
-                          <div className="mt-4 flex items-center justify-between border-t border-[#f0f0f5] pt-3.5 text-[12px]">
-                            <span className="font-medium text-[#6e6e73] tabular-nums">
-                              {c.projectList.length}{" "}
-                              {c.projectList.length === 1
-                                ? "Project"
-                                : "Projects"}
-                            </span>
-                            <span
-                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${
-                                due > 0
-                                  ? "bg-blue-50 text-[#0066cc]"
-                                  : "bg-emerald-50 text-emerald-700"
-                              }`}
-                            >
-                              {due > 0 ? `${formatINR(due)} due` : "Settled"}
-                            </span>
-                          </div>
-                        </div>
-                      </button>
                     </motion.div>
                   );
                 })}
@@ -780,35 +771,23 @@ export function ClientProjectHub({
                 No projects yet.
               </div>
             ) : (
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-3.5 sm:grid-cols-2">
                 {activeClient.projectList.map((proj) => {
                   const logo = proj.logoUrl || activeClient.logoUrl;
                   return (
                     <motion.div
                       key={proj.id}
-                      whileHover={{ y: -3 }}
-                      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                      className="group relative overflow-hidden rounded-[22px] border border-[#e5e5ea] bg-white shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-shadow hover:shadow-[0_14px_38px_rgba(0,0,0,0.09)]"
+                      whileHover={{ y: -2 }}
+                      transition={{ duration: 0.2 }}
+                      className="group relative overflow-hidden rounded-[16px] border border-[#d6e6ff] bg-gradient-to-br from-[#f0f7ff] via-[#f8fbff] to-white shadow-[0_2px_12px_rgba(0,113,227,0.06)] transition-shadow hover:border-[#0071e3]/40 hover:shadow-[0_8px_24px_rgba(0,113,227,0.12)]"
                     >
-                      {canEditProjects && (
-                        <div className="absolute top-3.5 right-3.5 z-20 flex items-center gap-1 rounded-full border border-black/[0.06] bg-white/80 p-1 backdrop-blur-md">
-                          <button
-                            type="button"
-                            onClick={() => openEditProject(proj)}
-                            className="rounded-full p-1.5 text-[#6e6e73] transition hover:bg-black/[0.06] hover:text-[#1d1d1f]"
-                            title="Edit Project"
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteProject(proj)}
-                            className="rounded-full p-1.5 text-[#6e6e73] transition hover:bg-red-50 hover:text-red-600"
-                            title="Delete Project"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
+                      {logo && (
+                        <img
+                          src={logo}
+                          alt=""
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -right-4 -bottom-4 h-28 w-28 object-contain opacity-[0.08] blur-[4px]"
+                        />
                       )}
 
                       <button
@@ -817,56 +796,52 @@ export function ClientProjectHub({
                           setSelectedProjectId(proj.id);
                           setProjectSegment("tasks");
                         }}
-                        className="block w-full text-left"
+                        className="relative z-10 flex w-full items-center gap-3.5 p-4 text-left"
                       >
-                        <div className="relative flex h-[120px] items-center justify-center overflow-hidden bg-[#f5f5f7]">
-                          {logo ? (
-                            <>
-                              <img
-                                src={logo}
-                                alt=""
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-0 h-full w-full scale-150 object-cover opacity-25 blur-[28px] saturate-150 transition-transform duration-500 group-hover:scale-[1.65]"
-                              />
-                              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/30 via-white/10 to-white/60" />
-                              <img
-                                src={logo}
-                                alt={proj.name}
-                                className="relative z-10 h-16 max-w-[140px] object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
-                              />
-                            </>
-                          ) : (
-                            <div className="flex h-14 w-14 items-center justify-center rounded-[16px] bg-white text-[22px] font-semibold text-[#1d1d1f] shadow-sm">
-                              {proj.name.charAt(0).toUpperCase()}
-                            </div>
-                          )}
-
-                          <span className="absolute top-3.5 left-3.5 z-10 rounded-full border border-black/[0.06] bg-white/80 px-2.5 py-1 text-[10px] font-semibold tracking-wider uppercase text-[#1d1d1f] backdrop-blur-md">
-                            AMC {proj.amcPlan}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center justify-between gap-3 border-t border-[#f0f0f5] bg-white p-5">
-                          <div className="min-w-0">
-                            <h3 className="text-[16px] font-semibold leading-snug tracking-[-0.015em] text-[#1d1d1f]">
-                              {proj.name}
-                            </h3>
-                            <p className="mt-0.5 text-[12px] text-[#6e6e73]">
-                              {proj.leadOrg.toUpperCase()} ·{" "}
-                              <span
-                                className={
-                                  proj.uptimeStatus === "operational"
-                                    ? "text-emerald-700"
-                                    : "text-amber-700"
-                                }
-                              >
-                                ● {proj.uptimeStatus}
-                              </span>
-                            </p>
+                        {logo ? (
+                          <img
+                            src={logo}
+                            alt={proj.name}
+                            className="h-12 w-12 shrink-0 rounded-[12px] border border-[#d6e6ff] bg-white object-contain p-1.5 shadow-xs"
+                          />
+                        ) : (
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] bg-[#0071e3] text-[15px] font-semibold text-white">
+                            {proj.name.charAt(0).toUpperCase()}
                           </div>
-                          <ProgressRing value={proj.progress} />
+                        )}
+
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-[15px] font-semibold leading-snug text-[#1d1d1f]">
+                            {proj.name}
+                          </h3>
+                          <p className="mt-0.5 text-[12px] text-[#6e6e73]">
+                            {proj.leadOrg.toUpperCase()} · AMC {proj.amcPlan}
+                          </p>
                         </div>
+
+                        <ProgressRing value={proj.progress} size={42} />
                       </button>
+
+                      {canEditProjects && (
+                        <div className="relative z-10 flex items-center justify-end gap-1 border-t border-[#e5f0ff] bg-white/60 px-3 py-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openEditProject(proj)}
+                            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-[#6e6e73] hover:text-[#1d1d1f]"
+                          >
+                            <Pencil className="h-3 w-3" />
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteProject(proj)}
+                            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-[#6e6e73] hover:text-red-600"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                            Delete
+                          </button>
+                        </div>
+                      )}
                     </motion.div>
                   );
                 })}
