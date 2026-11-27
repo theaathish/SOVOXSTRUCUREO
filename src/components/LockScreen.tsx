@@ -20,23 +20,67 @@ interface LockScreenProps {
   onSignOut: () => void;
 }
 
-const LANDSCAPE_SEEDS = [
-  "sonoma-valley-hills",
-  "yosemite-el-capitan-dawn",
-  "big-sur-coast-aerial",
-  "iceland-aurora-mountains",
-  "dolomites-alps-sunrise",
-  "patagonia-glacier-lake",
-  "swiss-alps-snow-peak",
-  "nordic-fjord-twilight",
-  "monterey-ocean-cliffs",
-  "kyoto-misty-mountains",
-  "sahara-dunes-golden",
-  "banff-emerald-lake",
+const LANDSCAPES = [
+  {
+    name: "Yosemite Valley",
+    base: "https://images.unsplash.com/photo-1426604966848-d7adac402bff",
+  },
+  {
+    name: "Dolomites Sunrise",
+    base: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4",
+  },
+  {
+    name: "Big Sur Coast",
+    base: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05",
+  },
+  {
+    name: "Swiss Alps",
+    base: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b",
+  },
+  {
+    name: "Banff Emerald Lake",
+    base: "https://images.unsplash.com/photo-1439853949127-fa647821eba0",
+  },
+  {
+    name: "Patagonia Peaks",
+    base: "https://images.unsplash.com/photo-1519681393784-d120267933ba",
+  },
+  {
+    name: "Iceland Aurora",
+    base: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7",
+  },
+  {
+    name: "Monterey Cliffs",
+    base: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
+  },
+  {
+    name: "Nordic Fjord",
+    base: "https://images.unsplash.com/photo-1472214103451-9374bd1c798e",
+  },
+  {
+    name: "Alpine Lake Dawn",
+    base: "https://images.unsplash.com/photo-1501785888041-af3ef285b470",
+  },
+  {
+    name: "Sonoma Golden Hills",
+    base: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429",
+  },
+  {
+    name: "Mountain Twilight",
+    base: "https://images.unsplash.com/photo-1454496522488-7a8e488e8606",
+  },
 ];
 
-function buildWallpaperUrl(seed: string) {
-  return `https://picsum.photos/seed/${encodeURIComponent(seed)}/1920/1080`;
+function buildWallpaperUrl(base: string, width = 3840) {
+  return `${base}?auto=format&fit=crop&w=${width}&q=95`;
+}
+
+function buildWallpaperSrcSet(base: string) {
+  return [
+    `${buildWallpaperUrl(base, 1920)} 1920w`,
+    `${buildWallpaperUrl(base, 2560)} 2560w`,
+    `${buildWallpaperUrl(base, 3840)} 3840w`,
+  ].join(", ");
 }
 
 export function LockScreen({
@@ -50,13 +94,12 @@ export function LockScreen({
   onSignOut,
 }: LockScreenProps) {
   const [now, setNow] = useState<Date>(() => new Date());
-  const [seedIndex, setSeedIndex] = useState<number>(() =>
-    Math.floor(Math.random() * LANDSCAPE_SEEDS.length)
+  const [landscapeIndex, setLandscapeIndex] = useState<number>(() =>
+    Math.floor(Math.random() * LANDSCAPES.length)
   );
-  const [customSeed, setCustomSeed] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [errorText, setErrorText] = useState<string | null>(null);
-  const [blurActive, setBlurActive] = useState(true);
+  const [blurActive, setBlurActive] = useState(false);
   const [supported, setSupported] = useState(true);
 
   useEffect(() => {
@@ -72,19 +115,26 @@ export function LockScreen({
 
   useEffect(() => {
     if (open) {
-      setCustomSeed(`landscape-${Date.now()}-${Math.floor(Math.random() * 999)}`);
+      setLandscapeIndex(Math.floor(Math.random() * LANDSCAPES.length));
       setErrorText(null);
       setVerifying(false);
     }
   }, [open]);
 
-  const wallpaperUrl = buildWallpaperUrl(
-    customSeed || LANDSCAPE_SEEDS[seedIndex]
-  );
+  const currentLandscape = LANDSCAPES[landscapeIndex];
+  const wallpaperUrl = buildWallpaperUrl(currentLandscape.base, 3840);
+  const wallpaperSrcSet = buildWallpaperSrcSet(currentLandscape.base);
+
+  // Preload next 4K landscape for instant switching
+  useEffect(() => {
+    if (!open || typeof window === "undefined") return;
+    const next = LANDSCAPES[(landscapeIndex + 1) % LANDSCAPES.length];
+    const preload = new window.Image();
+    preload.src = buildWallpaperUrl(next.base, 2560);
+  }, [open, landscapeIndex]);
 
   const cycleWallpaper = () => {
-    setSeedIndex((i) => (i + 1) % LANDSCAPE_SEEDS.length);
-    setCustomSeed(`scenic-${Date.now()}-${Math.floor(Math.random() * 1000)}`);
+    setLandscapeIndex((i) => (i + 1) % LANDSCAPES.length);
   };
 
   const handlePasskeyAction = async () => {
@@ -135,26 +185,28 @@ export function LockScreen({
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           className="fixed inset-0 z-[100] flex h-[100dvh] flex-col items-center justify-between overflow-hidden bg-[#0a0a0d] text-white select-none"
         >
-          {/* Random Scenic Landscape Wallpaper */}
+          {/* 4K Scenic Landscape Wallpaper */}
           <motion.img
             key={wallpaperUrl}
             src={wallpaperUrl}
-            alt="Landscape screensaver"
-            initial={{ opacity: 0, scale: 1.04 }}
+            srcSet={wallpaperSrcSet}
+            sizes="100vw"
+            fetchPriority="high"
+            decoding="async"
+            alt={currentLandscape.name}
+            initial={{ opacity: 0, scale: 1.03 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             className="pointer-events-none absolute inset-0 h-full w-full object-cover"
           />
 
-          {/* Apple Frosted Glass Blur & Vignette */}
+          {/* Optional Apple Frosted Glass Blur & Subtle Vignette */}
           <div
             className={`pointer-events-none absolute inset-0 transition-all duration-500 ${
-              blurActive
-                ? "bg-black/28 backdrop-blur-[10px]"
-                : "bg-black/15 backdrop-blur-[2px]"
+              blurActive ? "bg-black/25 backdrop-blur-[10px]" : "bg-black/10"
             }`}
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/55" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/45" />
 
           {/* Top Bar */}
           <div className="relative z-10 flex w-full items-center justify-between px-4 py-4 text-[12px] text-white/85 sm:px-6">
