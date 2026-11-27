@@ -25,6 +25,7 @@ import { useAuth } from "@/context/AuthContext";
 import { usePlatformData } from "@/hooks/usePlatformData";
 import { canManageRoles, getRoleLabel, isPartner } from "@/lib/rbac";
 import { ClientProjectHub } from "@/components/ClientProjectHub";
+import { OverviewDashboard } from "@/components/OverviewDashboard";
 import { CommandPalette, type NavKey } from "@/components/CommandPalette";
 import { LockScreen } from "@/components/LockScreen";
 import { isPasskeySupported, registerPasskey } from "@/lib/passkey";
@@ -579,188 +580,17 @@ export function WorkspaceShell() {
                 />
               )}
 
-              {/* LIVE FUNCTIONAL OVERVIEW (100% REAL FIRESTORE DATA) */}
+              {/* LIVE FUNCTIONAL OVERVIEW (APPLE BUSINESS DASHBOARD + VISUALIZERS) */}
               {activeTab === "overview" && (
-                <div className="space-y-6">
-                  <h1 className="text-[28px] font-semibold tracking-[-0.025em] text-[#1d1d1f]">
-                    Overview
-                  </h1>
-
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("projects")}
-                      className="apple-card apple-card-interactive p-5 text-left"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[14px] font-semibold">
-                          Projects
-                        </span>
-                        <Building2 className="h-4 w-4 text-[#0071e3]" />
-                      </div>
-                      <p className="mt-2 text-[24px] font-semibold tabular-nums">
-                        {data.projects.length}
-                      </p>
-                      <p className="text-[12px] text-[#6e6e73] tabular-nums">
-                        {uniqueClientCount}{" "}
-                        {uniqueClientCount === 1 ? "client" : "clients"} ·{" "}
-                        {data.tasks.length}{" "}
-                        {data.tasks.length === 1 ? "task" : "tasks"}
-                      </p>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("projects")}
-                      className="apple-card apple-card-interactive p-5 text-left"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[14px] font-semibold">
-                          Revenue
-                        </span>
-                        <CreditCard className="h-4 w-4 text-[#0071e3]" />
-                      </div>
-                      <p className="mt-2 text-[24px] font-semibold tabular-nums">
-                        {formatINR(totalCollected)}
-                      </p>
-                      <p className="text-[12px] text-[#6e6e73] tabular-nums">
-                        {formatINR(totalBilled)} issued ·{" "}
-                        {pendingInvoices.length} unpaid
-                      </p>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("projects")}
-                      className="apple-card apple-card-interactive p-5 text-left"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[14px] font-semibold">
-                          Open Tickets
-                        </span>
-                        <MessageSquare className="h-4 w-4 text-[#0071e3]" />
-                      </div>
-                      <p className="mt-2 text-[24px] font-semibold tabular-nums">
-                        {openTickets.length}
-                      </p>
-                      <p className="text-[12px] text-[#6e6e73] tabular-nums">
-                        {data.tickets.length} total
-                      </p>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("projects")}
-                      className="apple-card apple-card-interactive p-5 text-left"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[14px] font-semibold">
-                          AMC Health
-                        </span>
-                        <Activity className="h-4 w-4 text-[#0071e3]" />
-                      </div>
-                      <p className="mt-2 text-[24px] font-semibold tabular-nums">
-                        {operationalCount}/{data.projects.length}
-                      </p>
-                      <p className="text-[12px] text-[#6e6e73]">Operational</p>
-                    </button>
-                  </div>
-
-                  {/* Live Active Projects List */}
-                  {data.projects.length > 0 && (
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <h2 className="text-[14px] font-semibold text-[#1d1d1f]">
-                          Live Projects
-                        </h2>
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab("projects")}
-                          className="text-[12px] font-medium text-[#0066cc] hover:underline"
-                        >
-                          Manage all
-                        </button>
-                      </div>
-                      <div className="apple-card divide-y divide-[#e5e5ea] overflow-hidden">
-                        {data.projects.map((p) => (
-                          <button
-                            key={p.id}
-                            type="button"
-                            onClick={() => setActiveTab("projects")}
-                            className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left hover:bg-[#fbfbfd]"
-                          >
-                            <div className="flex min-w-0 items-center gap-3">
-                              {p.logoUrl ? (
-                                <img
-                                  src={p.logoUrl}
-                                  alt={p.name}
-                                  className="h-9 w-9 shrink-0 rounded-[9px] border border-[#e5e5ea] bg-white object-contain p-1"
-                                />
-                              ) : (
-                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] bg-[#f5f5f7] text-[12px] font-semibold">
-                                  {p.name.charAt(0).toUpperCase()}
-                                </div>
-                              )}
-                              <div className="min-w-0">
-                                <p className="truncate text-[14px] font-semibold text-[#1d1d1f]">
-                                  {p.name}
-                                </p>
-                                <p className="text-[12px] text-[#6e6e73]">
-                                  {p.clientName} · {p.leadOrg.toUpperCase()} · AMC{" "}
-                                  {p.amcPlan}
-                                </p>
-                              </div>
-                            </div>
-                            <div className="flex shrink-0 items-center gap-3">
-                              <div className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-[#f5f5f7] sm:block">
-                                <div
-                                  className="h-full rounded-full bg-[#0071e3]"
-                                  style={{ width: `${p.progress}%` }}
-                                />
-                              </div>
-                              <span className="text-[12px] font-semibold text-[#0066cc] tabular-nums">
-                                {p.progress}%
-                              </span>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Live Pending Invoices List */}
-                  {pendingInvoices.length > 0 && (
-                    <div className="space-y-2.5">
-                      <h2 className="text-[14px] font-semibold text-[#1d1d1f]">
-                        Pending Invoices
-                      </h2>
-                      <div className="apple-card divide-y divide-[#e5e5ea] overflow-hidden">
-                        {pendingInvoices.map((inv) => (
-                          <button
-                            key={inv.id}
-                            type="button"
-                            onClick={() => setActiveTab("projects")}
-                            className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left hover:bg-[#fbfbfd]"
-                          >
-                            <div className="min-w-0">
-                              <p className="truncate text-[14px] font-medium text-[#1d1d1f]">
-                                {inv.invoiceNumber} — {inv.title}
-                              </p>
-                              <p className="text-[12px] text-[#6e6e73]">
-                                {inv.clientName} · Due {inv.dueDate}
-                              </p>
-                            </div>
-                            <span className="shrink-0 text-[13px] font-semibold text-[#1d1d1f] tabular-nums">
-                              {formatINR(
-                                Math.max(0, inv.amount - (inv.paidAmount || 0))
-                              )}
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
+                <OverviewDashboard
+                  profile={profile}
+                  clients={data.clients}
+                  projects={data.projects}
+                  tasks={data.tasks}
+                  tickets={data.tickets}
+                  invoices={data.invoices}
+                  onOpenProjects={() => setActiveTab("projects")}
+                />
               )}
 
               {/* TEAM (3 SIDES) */}
